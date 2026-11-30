@@ -7,13 +7,29 @@
 #   corp matt@example.org Matt Y Wang
 #
 # Then you can run 'git-id github' to setup user.name and user.email to your
-# github account and run 'git-id corp' to switch to your corp account.
+# github account and run 'git-id corp' to switch to your corp account. Pass
+# '-s' to also configure SSH commit signing using the GitHub account's key.
 
 set -o errexit
 set -o nounset
 
 readonly GIT_ID_FILE=~/.git-ids
-readonly ID=${1:-""}
+
+SIGN=0
+ID=""
+for arg in "$@"; do
+    case "$arg" in
+        -s) SIGN=1 ;;
+        -*) echo "Usage: $0 [-s] [id]" >&2; exit 1 ;;
+        *)
+            if [[ -n "$ID" ]]; then
+                echo "Usage: $0 [-s] [id]" >&2
+                exit 1
+            fi
+            ID="$arg"
+            ;;
+    esac
+done
 
 [[ -r $GIT_ID_FILE ]] || {
     echo "$GIT_ID_FILE not found, define your ids as 'id email first last'" >&2
@@ -22,6 +38,10 @@ readonly ID=${1:-""}
 }
 
 [[ -n $ID ]] || {
+    if (( SIGN )); then
+        echo "Usage: $0 [-s] [id]" >&2
+        exit 1
+    fi
     echo "Current user:"
     echo "    $(git config user.name) $(git config user.email)"
     echo
@@ -40,29 +60,37 @@ set -- $ID_LINE
 
 : ${3:?"Incomplete config for id '$ID' in $GIT_ID_FILE"}
 
-git config user.email $2
+EMAIL="$2"
+git config user.email "$EMAIL"
 shift; shift
 git config user.name "$*"
 
-SIGNING_KEY="$(curl -sL https://github.com/${ID}.keys | grep ^ssh)"
-if (( $(echo "$SIGNING_KEY" | wc -l) == 0 )); then
-    echo "User $ID has no ssh key registered, skip setting up signing config"
-elif (( $(echo "$SIGNING_KEY" | wc -l) > 1 )); then
-    echo "User $ID has multiple ssh keys registered, skip setting up signing config"
-else
-    DOTGIT="$(cd "$(git rev-parse --git-dir)" && pwd)"
-    git config user.signingkey "key::$SIGNING_KEY"
-    git config gpg.format ssh
-    git config commit.gpgsign true
-    git config gpg.ssh.allowedSignersFile "$DOTGIT/allowed-signers"
-    echo "$(git config --get user.email) namespaces=\"git\" $SIGNING_KEY" > "$DOTGIT/allowed-signers"
+(( SIGN )) || {
+    git config --unset commit.gpgsign 2>/dev/null || true
+    exit 0
+}
 
-    AGENT="$(/usr/bin/ssh -G github.com | awk '$1 == "identityagent" {print $2}')"
-    if [[ -n "$AGENT" ]]; then
-        echo -e "#!/bin/sh\nSSH_AUTH_SOCK=\"$AGENT\" exec /usr/bin/ssh-keygen \"\$@\"" > "$DOTGIT/ssh-keygen"
-        chmod +x "$DOTGIT/ssh-keygen"
-        git config gpg.ssh.program "$DOTGIT/ssh-keygen"
-    else
-        git config --unset gpg.ssh.program 2>/dev/null || true
-    fi
+SIGNING_KEY="$(
+    curl -fsSL "https://github.com/${ID}.keys" 2>/dev/null | grep ^ssh || true
+)"
+if [[ -z "$SIGNING_KEY" ]] || (( $(echo "$SIGNING_KEY" | wc -l) != 1 )); then
+    echo "User $ID has no ssh key or multiple ssh keys registered, cannot set up signing" >&2
+    exit 1
+fi
+
+
+DOTGIT="$(cd "$(git rev-parse --git-dir)" && pwd -P)"
+awk -v email="$EMAIL" '{print email " namespaces=\"git\" " $0}' \
+    <<< "$SIGNING_KEY" > "$DOTGIT/allowed-signers"
+
+git config gpg.ssh.allowedSignersFile "$DOTGIT/allowed-signers"
+git config user.signingkey "key::$SIGNING_KEY"
+git config gpg.format ssh
+git config commit.gpgsign true
+
+AGENT="$(/usr/bin/ssh -G github.com | awk '$1 == "identityagent" {print $2}')"
+if [[ -n "$AGENT" ]]; then
+    echo -e "#!/bin/sh\nSSH_AUTH_SOCK=\"$AGENT\" exec /usr/bin/ssh-keygen \"\$@\"" > "$DOTGIT/ssh-keygen"
+    chmod +x "$DOTGIT/ssh-keygen"
+    git config gpg.ssh.program "$DOTGIT/ssh-keygen"
 fi
