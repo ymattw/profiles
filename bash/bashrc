@@ -157,6 +157,13 @@ function __setup_environments
         export EDITOR=vim
     fi
 
+    # Default to UTF-8 when SSH/tunnel does not forward a locale (e.g.
+    # Cloudflare browser SSH), otherwise tmux disables UTF-8 output.
+    if [[ -z ${LC_ALL:-} && -z ${LC_CTYPE:-} \
+        && ${LANG:-} != *[Uu][Tt][Ff]*8* ]]; then
+        export LANG=en_US.UTF-8
+    fi
+
     # Locale (LC_*) matters for ls and sort on Linux, see also
     # www.gnu.org/software/coreutils/faq/#Sort-does-not-sort-in-normal-order_0021
     #
