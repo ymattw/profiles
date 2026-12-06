@@ -71,7 +71,8 @@ git config user.name "$*"
 }
 
 SIGNING_KEY="$(
-    curl -fsSL "https://github.com/${ID}.keys" 2>/dev/null | grep ^ssh || true
+    curl -fsSL "https://github.com/${ID}.keys" 2>/dev/null \
+        | grep -E '^(ssh-|ecdsa-sha2-|sk-)' || true
 )"
 if [[ -z "$SIGNING_KEY" ]] || (( $(echo "$SIGNING_KEY" | wc -l) != 1 )); then
     echo "User $ID has no ssh key or multiple ssh keys registered, cannot set up signing" >&2
