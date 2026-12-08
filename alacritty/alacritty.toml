@@ -30,7 +30,3 @@ semantic_escape_chars = "$=,│`|:\"' ()[]{}<>\t"
 key = "Period"
 mods = "Command"
 chars = "\u001B."
-
-[[keyboard.bindings]]
-key = "F13"
-chars = "\u001B[1;2P"

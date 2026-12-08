@@ -5,12 +5,17 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Map F13 (Caps Lock) to Ctrl+7 (C-_) in Brave/Chrome for browser tmux",
+                        "description": "Map Caps Lock to Ctrl+7 in terminals/browsers for tmux, ignore elsewhere",
                         "manipulators": [
                             {
                                 "conditions": [
                                     {
                                         "bundle_identifiers": [
+                                            "^com\\.apple\\.Terminal$",
+                                            "^com\\.googlecode\\.iterm2$",
+                                            "^com\\.mitchellh\\.ghostty$",
+                                            "^net\\.kovidgoyal\\.kitty$",
+                                            "^org\\.alacritty$",
                                             "^com\\.brave\\.Browser$",
                                             "^com\\.google\\.Chrome$",
                                             "^com\\.google\\.Chrome\\.beta$"
@@ -19,7 +24,7 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "f13"
+                                    "key_code": "caps_lock"
                                 },
                                 "to": [
                                     {
@@ -27,6 +32,22 @@
                                         "modifiers": [
                                             "left_control"
                                         ]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "vk_none"
                                     }
                                 ],
                                 "type": "basic"
@@ -183,10 +204,6 @@
             "name": "♡",
             "selected": true,
             "simple_modifications": [
-                {
-                    "from": { "key_code": "caps_lock" },
-                    "to": [{ "key_code": "f13" }]
-                },
                 {
                     "from": { "key_code": "f1" },
                     "to": [{ "consumer_key_code": "display_brightness_decrement" }]
