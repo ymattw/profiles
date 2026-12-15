@@ -279,9 +279,9 @@ function __setup_prompt
         # Match the distro ID to a Nerd Font icon
         # Ref: https://www.nerdfonts.com/cheat-sheet
         case "$distro" in
-            debian) os_icon=$'\xef\x8c\x86' ;; # U+F306
-            ubuntu) os_icon=$'\xef\x8c\x9b' ;; # U+F31B
-            *)      os_icon=$'\xef\x8c\x9a' ;; # Linux Tux (U+F31A)
+            debian) os_icon=$'\xef\x8c\x86'     ;; # U+F306
+            ubuntu) os_icon=$'\xf3\xb0\x95\x88' ;; # U+F0548
+            *)      os_icon=$'\xef\x8c\x9a'     ;; # Linux Tux (U+F31A)
         esac
     fi
 
