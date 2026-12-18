@@ -16,11 +16,14 @@ git config --global alias.vi \
 git config --global alias.mt "mergetool -y --tool vi"
 git config --global alias.br "branch --sort=-committerdate"
 git config --global alias.co checkout
+ssh_verify='!cd -- "${GIT_PREFIX:-.}" && git -c gpg.ssh.program=ssh-keygen'
 git config --global alias.ls \
-    "log --name-status --pretty=format:'%C(yellow)%h%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
+    "$ssh_verify log --name-status --pretty=format:'%C(yellow)%h %C(green)[%G?]%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
 git config --global alias.hist \
-    "log --graph --pretty=format:'%C(yellow)%h%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
-git config --global alias.tail "log --oneline --decorate --graph -10"
+    "$ssh_verify log --graph --pretty=format:'%C(yellow)%h %C(green)[%G?]%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
+git config --global alias.tail \
+    "$ssh_verify log --graph -10 --pretty=tformat:'%C(auto)%h %C(green)[%G?]%C(auto)%d%C(reset) %s'"
+git config --global alias.sig "$ssh_verify log --show-signature"
 git config --global alias.loggrep "log --decorate --all-match -i --grep"
 git config --global alias.pick cherry-pick
 git config --global alias.ff "merge --ff-only"
@@ -37,6 +40,9 @@ git config --global core.editor $editor
 git config --global color.ui true
 git config --global log.abbrevcommit true
 git config --global log.decorate short
+git config --global --unset log.showsignature 2>/dev/null || true
+git config --global format.pretty \
+    'format:%C(yellow)commit %h%C(auto)%d%C(reset) [%G?]%nAuthor: %an <%ae>%nDate:   %ad%n%n%w(0,4,4)%B'
 git config --global diff.noprefix true
 
 # The layout (REMOTE has patches to apply to BASE version):

@@ -45,7 +45,7 @@ git add -- "${FILES[@]}"
 git commit --edit \
     --message="split ${FILES[*]} from $COMMIT" \
     --message="$COMMIT was:" \
-    --message="$(git show --no-patch --format=%B $COMMIT)"
+    --message="$(git show --no-patch --no-show-signature --format=%B $COMMIT)"
 
 echo "Continuing rebase..."
 git rebase --continue

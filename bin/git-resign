@@ -1,0 +1,51 @@
+#!/bin/bash
+#
+# Find unsigned unpushed commits, list them with decorators, and re-sign
+# starting from the earliest one after user confirmation.
+#
+# Usage: git resign (or git-resign)
+
+set -o errexit
+set -o nounset
+
+git rev-parse --verify HEAD >/dev/null
+
+COMMITS="$(
+    git log --topo-order --no-show-signature --format="%H %G?" \
+        HEAD --not --remotes 2>/dev/null \
+        | awk '$2 == "N" { print $1 }'
+)"
+
+if [[ -z "$COMMITS" ]]; then
+    echo "No unsigned unpushed commits found."
+    exit 0
+fi
+
+COUNT="$(wc -l <<< "$COMMITS" | tr -d ' ')"
+echo "Unsigned unpushed commits ($COUNT):"
+
+git --no-pager log --no-walk=unsorted --no-show-signature --decorate=short \
+    --stdin --format="    %C(auto)%h%d%C(reset) %s (%as, %an)" <<< "$COMMITS"
+echo
+
+FIRST="${COMMITS##*$'\n'}"
+SHORT="$(git rev-parse --short "$FIRST")"
+if git rev-parse --verify "${FIRST}~1" >/dev/null 2>&1; then
+    BASE="${SHORT}~1"
+else
+    BASE="--root"
+fi
+
+CMD=(git rebase --rebase-merges -f -S "$BASE")
+echo "Will run:"
+echo "    ${CMD[*]}"
+echo
+read -r -p "Proceed? [y/N] " REPLY || { echo; echo "Aborted."; exit 0; }
+case "$REPLY" in
+    [yY]|[yY][eE][sS])
+        "${CMD[@]}"
+        ;;
+    *)
+        echo "Aborted."
+        ;;
+esac
