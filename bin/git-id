@@ -6,30 +6,20 @@
 #   github ymattw@example.com Matt Wang
 #   corp matt@example.org Matt Y Wang
 #
-# Then you can run 'git-id github' to setup user.name and user.email to your
-# github account and run 'git-id corp' to switch to your corp account. Pass
-# '-s' to also configure SSH commit signing using the GitHub account's key.
+# Then you can run 'git-id github' to setup user.name, user.email, and SSH
+# commit signing using the GitHub account's key, and run 'git-id corp' to
+# switch to your corp account.
 
 set -o errexit
 set -o nounset
 
 readonly GIT_ID_FILE=~/.git-ids
 
-SIGN=0
-ID=""
-for arg in "$@"; do
-    case "$arg" in
-        -s) SIGN=1 ;;
-        -*) echo "Usage: $0 [-s] [id]" >&2; exit 1 ;;
-        *)
-            if [[ -n "$ID" ]]; then
-                echo "Usage: $0 [-s] [id]" >&2
-                exit 1
-            fi
-            ID="$arg"
-            ;;
-    esac
-done
+if (( $# > 1 )) || [[ "${1:-}" == -* ]]; then
+    echo "Usage: $0 [id]" >&2
+    exit 1
+fi
+readonly ID="${1:-}"
 
 [[ -r $GIT_ID_FILE ]] || {
     echo "$GIT_ID_FILE not found, define your ids as 'id email first last'" >&2
@@ -38,10 +28,6 @@ done
 }
 
 [[ -n $ID ]] || {
-    if (( SIGN )); then
-        echo "Usage: $0 [-s] [id]" >&2
-        exit 1
-    fi
     echo "Current user:"
     echo "    $(git config user.name) $(git config user.email)"
     echo
@@ -65,11 +51,6 @@ git config user.email "$EMAIL"
 shift; shift
 git config user.name "$*"
 
-(( SIGN )) || {
-    git config --unset commit.gpgsign 2>/dev/null || true
-    exit 0
-}
-
 SIGNING_KEY="$(
     curl -fsSL "https://github.com/${ID}.keys" 2>/dev/null \
         | grep -E '^(ssh-|ecdsa-sha2-|sk-)' || true
@@ -78,7 +59,6 @@ if [[ -z "$SIGNING_KEY" ]] || (( $(echo "$SIGNING_KEY" | wc -l) != 1 )); then
     echo "User $ID has no ssh key or multiple ssh keys registered, cannot set up signing" >&2
     exit 1
 fi
-
 
 DOTGIT="$(cd "$(git rev-parse --git-dir)" && pwd -P)"
 awk -v email="$EMAIL" '{print email " namespaces=\"git\" " $0}' \
