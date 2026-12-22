@@ -1,26 +1,29 @@
 # Global Agent Guidelines
 
+## Response
+
+- Always respond in Simplified Chinese unless asked otherwise. Be brief yet
+  precise.
+
 ## Formatting & Style
 
-- Wrap Git commit messages within 80 columns. For code, comments, and Markdown,
-  follow the repository's configured line length (formatter/linter/AGENTS.md),
-  defaulting to 80 columns otherwise.
-- Prefer simple, concise implementations over unnecessary abstractions or
-  boilerplate.
-- Keep Markdown writing concise with minimal bolding, and keep ASCII diagrams
-  and tables properly aligned.
+- Follow the repo's configured line length (formatter/linter/AGENTS.md) for
+  code, comments, and Markdown; default to 80 columns.
+- Keep implementations simple and concise; avoid unnecessary abstractions,
+  boilerplate, and tests for trivial logic.
+- Keep Markdown concise with minimal bolding; align ASCII diagrams and tables.
 
 ## Git Workflow
 
-- Do not commit, amend, or push unless explicitly asked.
-- Explain the _why_ (reasoning, measurements, or trade-offs) in the commit body
-  when non-trivial.
-- Never bypass Git hooks (`--no-verify`) or force-push without explicit
-  approval.
+- Do not commit without user review; do not amend or push unless asked.
+- For GitHub side projects, set AuthorDate and CommitDate outside working
+  hours (09:00-18:00).
+- Never bypass Git hooks (`--no-verify`) without explicit approval.
+- Wrap commit messages to 80 columns. Keep them brief yet precise; explain the
+  _why_ (reasoning, measurements, trade-offs) in the body only when
+  non-trivial.
 
-## Safety & Local Environment
+## Safety
 
-- Avoid `sudo` on the local and remote machines; only run privileged commands
-  when explicitly authorized.
-- Ask for explicit permission before modifying files outside the current
-  workspace (e.g., dotfiles, system or client configs).
+- Ask before modifying files outside the workspace (e.g., dotfiles,
+  system/client configs).
