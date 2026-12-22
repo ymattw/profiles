@@ -19,10 +19,11 @@ git config --global alias.co checkout
 ssh_verify='!cd -- "${GIT_PREFIX:-.}" && git -c gpg.ssh.program=ssh-keygen'
 git config --global alias.ls \
     "$ssh_verify log --name-status --pretty=format:'%C(yellow)%h %C(green)[%G?]%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
+hist_fmt='%C(auto)%h %C(green)[%G?] %C(blue)%ci%C(auto)%d%C(reset) %s'
 git config --global alias.hist \
-    "$ssh_verify log --graph --pretty=format:'%C(yellow)%h %C(green)[%G?]%C(red)%d%Creset %s %C(blue)- %an, %ar%Creset'"
-git config --global alias.tail \
-    "$ssh_verify log --graph -10 --pretty=tformat:'%C(auto)%h %C(green)[%G?]%C(auto)%d%C(reset) %s'"
+    "$ssh_verify log --graph --pretty=tformat:'$hist_fmt'"
+git config --global alias.last \
+    "$ssh_verify log --graph -10 --pretty=tformat:'$hist_fmt'"
 git config --global alias.sig "$ssh_verify log --show-signature"
 git config --global alias.loggrep "log --decorate --all-match -i --grep"
 git config --global alias.pick cherry-pick
@@ -42,7 +43,7 @@ git config --global log.abbrevcommit true
 git config --global log.decorate short
 git config --global --unset log.showsignature 2>/dev/null || true
 git config --global format.pretty \
-    'format:%C(yellow)commit %h%C(auto)%d%C(reset) [%G?]%nAuthor: %an <%ae>%nDate:   %ad%n%n%w(0,4,4)%B'
+    'format:%C(yellow)commit %h%C(auto)%d%C(reset) [%G?]%nAuthor:     %an <%ae>%nCommitDate: %cd%n%n%w(0,4,4)%B'
 git config --global diff.noprefix true
 
 # The layout (REMOTE has patches to apply to BASE version):
