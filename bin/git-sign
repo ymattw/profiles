@@ -58,7 +58,7 @@ else
     BASE="--root"
 fi
 
-CMD=(git rebase --rebase-merges -f -S "$BASE")
+CMD=(git rebase --committer-date-is-author-date --rebase-merges -f -S "$BASE")
 echo "Will run:"
 echo "    ${CMD[*]}"
 echo
