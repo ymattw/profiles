@@ -6,6 +6,7 @@ Scripts to be placed into my `~/bin`, or just clone the whole repo into
 - di - display major info of a docker container filtering by name
 - de - shortcut for `docker exec`
 - dr - start an interactive docker container
+- git-at - run a git command with a short author/committer timestamp
 - git-get - wrapper of `git clone` to clone into an author/repo dir
 - git-id - list or switch git ids defined in ~/.git-ids
 - git-sign - find unsigned commits and sign them via rebase
